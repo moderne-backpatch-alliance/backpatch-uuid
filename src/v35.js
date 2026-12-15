@@ -44,6 +44,11 @@ export default function (name, version, hashfunc) {
     if (buf) {
       offset = offset || 0;
 
+      // A plain array grows to fit the UUID, so only its offset can be out of bounds.
+      if (offset < 0 || (!Array.isArray(buf) && offset + 16 > buf.length)) {
+        throw new RangeError(`UUID byte range ${offset}:${offset + 15} is out of buffer bounds`);
+      }
+
       for (let i = 0; i < 16; ++i) {
         buf[offset + i] = bytes[i];
       }
